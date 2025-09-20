@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Proxy Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h2>Bandwidth Usage</h2>
+  <canvas id="bwChart" width="400" height="200"></canvas>
+  <h2>Top 10 Domains</h2>
+  <canvas id="domainChart" width="400" height="200"></canvas>
+  <script>
+    async function loadData() {
+      const [bwResp, domResp] = await Promise.all([
+        fetch('/bandwidth'),
+        fetch('/top_domains')
+      ]);
+      const bandwidth = await bwResp.json();
+      const domains = await domResp.json();
+
+      const bwCtx = document.getElementById('bwChart').getContext('2d');
+      new Chart(bwCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(bandwidth),
+          datasets: [{ label: 'Bytes transferred', data: Object.values(bandwidth) }]
+        }
+      });
+
+      const domCtx = document.getElementById('domainChart').getContext('2d');
+      new Chart(domCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(domains),
+          datasets: [{ label: 'Visits', data: Object.values(domains) }]
+        }
+      });
+    }
+    loadData();
+  </script>
+</body>
+</html>
